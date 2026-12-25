@@ -1,17 +1,24 @@
-# React + Vite
+# AI Mock Interview Coach
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React app for candidates who want to review their résumé and practice before an interview.
 
-Currently, two official plugins are available:
+## Explore the app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Check résumé compatibility in the ATS analyzer at `/ats`.
+2. Set up a practice session at `/setup` and review your résumé at `/review`.
+3. Practice at `/interview`, then revisit your feedback and session report at `/feedback` and `/report`.
 
-## React Compiler
+The [route map](src/App.jsx) shows how the screens fit together.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run the frontend
 
-## Expanding the ESLint configuration
+With Node.js and npm installed, run these commands from the repository root.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-# ai-interview-coach
+```sh
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite. AI features may require additional service configuration.
+
+Run `npm run lint` to check the code and `npm run build` to create a production build.
