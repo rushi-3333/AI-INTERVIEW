@@ -14,7 +14,7 @@ import { speak, pauseSpeaking, resumeSpeaking, stopSpeaking, downloadSpeechAudio
 
 export default function ReportPage() {
   const navigate = useNavigate();
-  const { session, report, generateReport, resetInterview, qas } = useApp();
+  const { session, report, reportError, generateReport, resetInterview, qas } = useApp();
   const [speechState, setSpeechState] = useState({ speaking: false, paused: false });
   const [highlightIdx, setHighlightIdx] = useState(-1);
   const [feedbackText, setFeedbackText] = useState("");
@@ -62,6 +62,13 @@ export default function ReportPage() {
   }
 
   if (!session) return null;
+
+  if (reportError) return (
+    <section className="mx-auto max-w-lg p-8">
+      <p role="alert">Your answers are saved. Gemini could not generate a report.</p>
+      <GradientButton onClick={generateReport}>Retry report</GradientButton>
+    </section>
+  );
 
   if (!report) {
     return (

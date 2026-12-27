@@ -12,8 +12,9 @@ import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
 
 export default function InterviewPage() {
   const navigate = useNavigate();
-  const { session, questionIndex, currentQuestion, loadingQuestion, totalQuestions, submitAnswer, setAvatarState, avatarState } = useApp();
+  const { session, questionIndex, currentQuestion, loadingQuestion, retryQuestion, totalQuestions, submitAnswer, setAvatarState, avatarState } = useApp();
 
+  const [evaluationError, setEvaluationError] = useState(false);
   const [answer, setAnswer] = useState("");
   const [interim, setInterim] = useState("");
   const [recording, setRecording] = useState(false);
@@ -66,10 +67,12 @@ export default function InterviewPage() {
     submittingRef.current = true;
     setSubmitting(true);
     setAvatarState("thinking");
-    await submitAnswer(finalAnswer);
+    setEvaluationError(false);
+    const result = await submitAnswer(finalAnswer);
     setSubmitting(false);
     submittingRef.current = false;
-    navigate("/feedback");
+    if (result) navigate("/feedback");
+    else setEvaluationError(true);
   }
 
   if (!session) return null;
@@ -102,6 +105,8 @@ export default function InterviewPage() {
               <p className="text-xs text-[var(--text-muted)] mb-1 uppercase tracking-wider">Interview Question</p>
               {loadingQuestion ? (
                 <div className="flex items-center gap-3 py-3"><Spinner size="sm" /><span className="text-[var(--text-muted)] text-sm">Generating question...</span></div>
+              ) : !currentQuestion ? (
+                <button type="button" onClick={retryQuestion}>Question unavailable. Try again</button>
               ) : (
                 <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-lg leading-relaxed font-medium">{currentQuestion}</motion.p>
               )}
@@ -117,7 +122,7 @@ export default function InterviewPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${inputMode === "text" ? "bg-gradient-to-r from-violet-600 to-blue-600 text-white" : "text-[var(--text-muted)]"}`}>
                 Type
               </button>
-              <button onClick={() => setInputMode("voice")} disabled={!voiceSupported}
+              <button onClick={() => setInputMode("voice")} disabled={!voiceSupported || loadingQuestion || !currentQuestion || submitting}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${inputMode === "voice" ? "bg-gradient-to-r from-violet-600 to-blue-600 text-white" : "text-[var(--text-muted)]"} disabled:opacity-30`}>
                 Voice
               </button>
@@ -125,7 +130,7 @@ export default function InterviewPage() {
           </div>
 
           {inputMode === "text" ? (
-            <textarea rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type your answer..."
+            <textarea disabled={loadingQuestion || !currentQuestion || submitting} rows={5} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type your answer..."
               className="w-full rounded-xl px-4 py-3 text-sm border border-[var(--border)] focus:outline-none focus:border-violet-500/50 resize-none" />
           ) : (
             <div className="space-y-4">
@@ -163,6 +168,7 @@ export default function InterviewPage() {
           {voiceError && <p className="text-xs text-red-400">{voiceError}</p>}
 
           <div className="flex justify-end">
+            {evaluationError && <p role="alert">Gemini could not score this answer. Your text is saved here. Please submit again.</p>}
             <GradientButton onClick={() => submitAnswerFlow()} disabled={!displayText.trim() || submitting || loadingQuestion}>
               {submitting ? <><Spinner size="sm" /> Evaluating...</> : "Submit Answer"}
             </GradientButton>

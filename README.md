@@ -1,5 +1,7 @@
 # AI Mock Interview Coach
 
+[Open AI-INTERVIEW](https://ai-interview-seven-kappa.vercel.app/) · For adults only. Use anonymized inputs. Google may review prompts and responses for training.
+
 A React app for candidates who want to review their résumé and practice before an interview.
 
 ## Explore the app

@@ -18,6 +18,7 @@ export function AppProvider({ children }) {
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [qas, setQas] = useState([]);
   const [previousQuestions, setPreviousQuestions] = useState([]);
+  const [reportError, setReportError] = useState(false);
   const [report, setReport] = useState(null);
   const [avatarState, setAvatarState] = useState("idle");
   const spokenFeedbackRef = useRef(null);
@@ -30,8 +31,8 @@ export function AppProvider({ children }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSession(saved.session ?? null);
     setQuestionIndex(saved.questionIndex ?? 0);
-    setCurrentQuestion(saved.currentQuestion ?? "");
-    setLoadingQuestion(saved.loadingQuestion ?? false);
+    setCurrentQuestion(saved.loadingQuestion ? "" : saved.currentQuestion ?? "");
+    setLoadingQuestion(false);
     setQas(saved.qas ?? []);
     setPreviousQuestions(saved.previousQuestions ?? []);
     setReport(saved.report ?? null);
@@ -77,7 +78,7 @@ export function AppProvider({ children }) {
       }, 800);
     } catch (error) {
       console.error("Question error:", error);
-      setCurrentQuestion("Could not generate question. Please try again.");
+      setCurrentQuestion("");
       setAvatarState("idle");
     }
     setLoadingQuestion(false);
@@ -91,6 +92,7 @@ export function AppProvider({ children }) {
     setPreviousQuestions([]);
     setQuestionIndex(0);
     setCurrentQuestion("");
+    setReportError(false);
     setReport(null);
     fetchQuestion(0, info);
   }
@@ -104,6 +106,7 @@ export function AppProvider({ children }) {
     try {
       const raw = await askGemini(buildFeedbackPrompt(session.role, session.exp, currentQuestion, answer));
       const feedback = JSON.parse(raw.replace(/```json|```/g, "").trim());
+      if (!(feedback?.score >= 1 && feedback.score <= 10)) throw new Error("Invalid evaluation");
       evaluation = {
         ...feedback,
         strengths: feedback?.strengths || [],
@@ -112,7 +115,8 @@ export function AppProvider({ children }) {
         improvedAnswer: feedback?.improvedAnswer || "",
       };
     } catch {
-      evaluation = { score: 5, strengths: ["Attempt recorded"], improvements: ["Try providing more detail"], weaknesses: ["Try providing more detail"], improvedAnswer: "Provide a structured answer with examples." };
+      setAvatarState("idle");
+      return null;
     }
 
     const score = Number(evaluation?.score ?? 0);
@@ -127,40 +131,29 @@ export function AppProvider({ children }) {
     setQas((prev) => [...prev, { question: currentQuestion, answer, feedback: evaluation }]);
     setPreviousQuestions((prev) => [...prev, currentQuestion]);
     setAvatarState("speaking");
-    await speak(spoken);
-    setAvatarState("idle");
+    speak(spoken).finally(() => setAvatarState("idle"));
     return evaluation;
   }
 
   async function generateReport() {
+    setReportError(false);
     setReport(null);
     try {
       const raw = await askGemini(buildReportPrompt(session.role, session.exp, qas, session.level));
       const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+      if (!(parsed?.overall >= 1 && parsed.overall <= 10)) throw new Error("Invalid report");
       setReport(parsed);
       recordInterviewCompletion(session, parsed);
       return parsed;
     } catch {
-      const avg = Math.round(qas.reduce((s, q) => s + (q.feedback?.score ?? 5), 0) / (qas.length || 1));
-      const fallback = {
-        overall: avg, technical: avg, communication: avg - 1, confidence: avg,
-        grammar: avg, vocabulary: avg, problemSolving: avg, leadership: avg - 1,
-        behavior: avg, speakingSpeed: "normal", fillerWords: [], timeManagement: avg,
-        professionalism: avg, interviewReadiness: avg,
-        strengths: ["Completed the interview"], weaknesses: ["Continue practicing"],
-        suggestions: ["Practice mock interviews regularly"], learningPath: ["Study core concepts", "Build projects", "Practice communication"],
-        roadmap: ["Practice mock interviews", "Study data structures", "Work on communication", "Build projects", "Review common questions"],
-      };
-      setReport(fallback);
-      recordInterviewCompletion(session, fallback);
-      return fallback;
+      setReportError(true);
+      return null;
     }
   }
 
   function nextQuestion() {
     const nextIndex = questionIndex + 1;
     if (nextIndex >= totalQuestions && totalQuestions !== 999) {
-      generateReport();
       return "report";
     }
     setQuestionIndex(nextIndex);
@@ -176,6 +169,7 @@ export function AppProvider({ children }) {
     setPreviousQuestions([]);
     setQuestionIndex(0);
     setCurrentQuestion("");
+    setReportError(false);
     setReport(null);
     setAvatarState("idle");
   }
@@ -183,7 +177,7 @@ export function AppProvider({ children }) {
   return (
     <AppContext.Provider value={{
       session, setSession, questionIndex, currentQuestion, loadingQuestion,
-      qas, report, avatarState, setAvatarState, totalQuestions,
+      qas, report, reportError, retryQuestion: () => fetchQuestion(questionIndex, session), avatarState, setAvatarState, totalQuestions,
       startInterview, submitAnswer, nextQuestion, generateReport, resetInterview,
       lastQa: qas[qas.length - 1],
     }}>
