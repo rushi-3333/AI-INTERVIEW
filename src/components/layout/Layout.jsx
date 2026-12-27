@@ -14,6 +14,7 @@ export default function Layout() {
       <FloatingBackground />
       <Navbar />
       <main className="pt-16 relative z-10">
+        <aside style={{background:"#102639",color:"#f1f7fb",padding:"10px 16px",fontSize:"14px",lineHeight:1.5,textAlign:"center",position:"relative",zIndex:2}}><strong>18+ only</strong> · Use anonymized interview material. Google may review Gemini inputs and responses for training. Do not share sensitive data.</aside>
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
