@@ -1,5 +1,7 @@
 # AI Mock Interview Coach
 
+**[Interactive sample](https://rushi-3333.github.io/Rushi-Protfolio/demos/interview/)** · Practice three interview questions with local feedback. The hosted sample uses rules and keeps answers in the page. The full app uses the server routes in `api/` and needs Ollama or Gemini for generated feedback.
+
 A React app for candidates who want to review their résumé and practice before an interview.
 
 ## Explore the app
@@ -22,3 +24,4 @@ npm run dev
 Open the local URL printed by Vite. AI features may require additional service configuration.
 
 Run `npm run lint` to check the code and `npm run build` to create a production build.
+

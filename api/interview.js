@@ -6,12 +6,15 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt } = req.body;
+    const { prompt } = req.body || {};
 
-    if (!prompt || typeof prompt !== "string") {
+    if (typeof prompt !== "string" || !prompt.trim()) {
       return res.status(400).json({ error: "Prompt is required" });
     }
 
+    if (prompt.length > 60000) {
+      return res.status(413).json({ error: "Shorten the input to 60,000 characters." });
+    }
     const text = await generateText(prompt);
 
     return res.status(200).json({ text });

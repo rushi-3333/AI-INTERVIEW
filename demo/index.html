@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Interview Coach · Rushi Manala</title>
+<style>
+:root{--ink:#142b38;--accent:#5941ba;--line:#d6dfdf;--soft:#f2f6f6}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--soft)}
+header,main,footer{width:min(900px,92%);margin:auto}header,footer,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid var(--line)}header strong{font-size:19px;letter-spacing:-.5px}
+a{color:var(--accent);font-weight:650;text-underline-offset:4px}
+small{font:700 12px/1.6 ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;letter-spacing:-.04em;margin:10px 0 15px;max-width:750px}
+h2{font-size:21px;line-height:1.35;letter-spacing:-.02em;margin:0 0 12px}
+p{margin:6px 0 14px}main{padding:42px 0 25px}main>p{max-width:700px;color:#48616d;margin-bottom:28px}
+section{background:white;border-radius:18px;border:1px solid var(--line);padding:clamp(16px,4vw,32px);box-shadow:0 8px 24px #0c293505}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px}
+label{font-weight:650;display:block;margin-bottom:8px}input,select,textarea,button{font:inherit;border-radius:10px;padding:11px 14px}
+input,select,textarea{width:100%;color:var(--ink);border:1px solid #a5b9c1;background:#fbfcfc;margin:4px 0 10px;font-weight:400}
+textarea{min-height:145px;resize:vertical}button{border:0;background:var(--accent);color:white;font-weight:650;cursor:pointer}
+button:hover{filter:brightness(.88)}button.alt{color:var(--accent);background:var(--soft)}
+input[type=radio],input[type=checkbox]{width:auto;margin:0 10px 0 0;accent-color:var(--accent)}
+.item{display:block;padding:14px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.metric{font-size:34px;font-weight:750;letter-spacing:-1px;color:var(--accent)}
+progress{display:block;width:100%;height:15px;accent-color:var(--accent);margin:10px 0}
+.note,footer{font-size:14px;color:#506875}footer{padding:0 0 30px}button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #d98f19;outline-offset:3px}
+</style></head>
+<body>
+<header><strong>AI Interview Coach</strong><a href="https://github.com/rushi-3333/AI-INTERVIEW">View source ↗</a></header>
+<main><small>Interactive sample · Practice room</small>
+<h1>Practice one answer at a time.</h1><p>Choose a role and answer three questions. Get a local checklist for each response. The full app uses a language model for personalized feedback.</p>
+
+<section><div class="row"><label>Practice track<select id="track"><option>Software engineering</option><option>Data science</option></select></label><small id="step"></small></div>
+<h2 id="prompt"></h2><textarea id="answer" placeholder="Describe the problem, your approach and the result." aria-label="Your answer"></textarea>
+<div class="row"><button id="review">Review answer</button><button id="next" class="alt" hidden>Next question</button></div>
+<div id="report" aria-live="polite"></div></section>
+</main>
+<footer><span>Browser only · No data sent to a server</span><a href="https://rushi-3333.github.io/Rushi-Protfolio/#projects">More projects ↗</a></footer>
+<script>
+const el = id => document.getElementById(id);
+
+const tracks = [
+ ['Describe a bug that was hard to reproduce.','When would you choose a hash map over a list?','How would you prevent a booking from being created twice?'],
+ ['How did you handle missing values in a dataset?','When would you prefer precision to recall?','How would you detect a shift in model quality?']
+];
+let step = 0, reports = [];
+function show() {
+  el('step').textContent = 'Question ' + (step+1) + ' of 3';
+  el('prompt').textContent = tracks[el('track').selectedIndex][step];
+  el('answer').value = ''; el('answer').hidden = false;
+  el('review').hidden = false; el('next').hidden = true;
+  el('report').replaceChildren();
+}
+el('track').onchange = () => { step=0; reports=[]; show(); };
+el('review').onclick = () => {
+  const s = el('answer').value.trim();
+  const area = el('report'); area.replaceChildren();
+  if (!s) { area.textContent='Write your answer first.'; return; }
+  const tips = [];
+  if (s.split(/\s+/).length < 25) tips.push('Give a concrete example.');
+  if (!/\b(I|we)\b/i.test(s)) tips.push('Describe your own contribution.');
+  if (!/\d/.test(s)) tips.push('If you measured an outcome, include the number.');
+  if (!/because|trade.off|instead|reason/i.test(s)) tips.push('Explain why you chose that approach.');
+  reports[step] = tips.join(' ') || 'You covered the structure. Check your technical claims against your project.';
+  area.textContent = reports[step];
+  el('next').hidden = false; el('next').textContent = step===2 ? 'View summary' : 'Next question';
+};
+el('answer').oninput=()=>{el('next').hidden=true;el('report').replaceChildren();};
+el('next').onclick=()=>{
+  if (++step < 3) return show();
+  if (step > 3) return el('track').onchange();
+  el('answer').hidden=el('review').hidden=true;
+  el('prompt').textContent='Your practice notes'; el('step').textContent='Complete';
+  el('report').replaceChildren();
+  reports.forEach((r,i)=>{const p=document.createElement('p');p.textContent=(i+1)+'. '+r;el('report').append(p);});
+  el('next').textContent='Start again';
+};
+show();
+</script>
+</body>
+</html>
