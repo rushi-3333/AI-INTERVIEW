@@ -120,7 +120,7 @@ export default function ATSAnalyzerPage() {
               {parsing ? <Spinner /> : (
                 <>
                   <FileText className="w-10 h-10 mx-auto mb-3 text-[var(--text-muted)]" />
-                  <p className="text-sm text-[var(--text-muted)]">PDF or DOCX (max 5MB)</p>
+                  <p className="text-sm text-[var(--text-muted)]">PDF or DOCX (max 3MB)</p>
                 </>
               )}
             </div>

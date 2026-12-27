@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434";
 const DEFAULT_OLLAMA_MODEL = "qwen2.5:3b";
-const DEFAULT_GEMINI_MODEL = "gemini-2.0-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 function resolveProvider() {
   const configured = process.env.LLM_PROVIDER?.toLowerCase();
@@ -12,7 +12,7 @@ function resolveProvider() {
   }
 
   // Production default: Gemini when key exists; otherwise Ollama for local dev.
-  return process.env.GEMINI_API_KEY ? "gemini" : "ollama";
+  return process.env.GEMINI_API_KEY || process.env.VERCEL ? "gemini" : "ollama";
 }
 
 async function generateWithOllama(prompt) {

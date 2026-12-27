@@ -15,7 +15,7 @@ export async function parseDocument(file) {
   if (!name.endsWith(".pdf") && !name.endsWith(".docx")) {
     throw new Error("Only PDF and DOCX files are supported");
   }
-  if (file.size > 5 * 1024 * 1024) throw new Error("File must be 5MB or smaller");
+  if (file.size > 3 * 1024 * 1024) throw new Error("File must be 3MB or smaller");
 
   const fileBase64 = await fileToBase64(file);
   const res = await fetch("/api/parse-document", {

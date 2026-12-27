@@ -25,3 +25,7 @@ Open the local URL printed by Vite. AI features may require additional service c
 
 Run `npm run lint` to check the code and `npm run build` to create a production build.
 
+
+## Live deployment
+
+Build from the root with Vite. Vercel serves the React routes and the Node handlers under /api. Add GEMINI_API_KEY as a private server environment variable and redeploy. The optional GEMINI_MODEL setting overrides the default. GET /api/health checks configuration only. Interview history uses this browser's local storage. Do not put the model key in a VITE_ variable. The document upload limit is 3 MB before Base64 encoding.

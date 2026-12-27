@@ -58,8 +58,8 @@ export default async function handler(req, res) {
     const raw = await generateText(ATS_PROMPT(resumeText, jobDescription));
     const analysis = parseJsonFromLLM(raw);
     return res.status(200).json({ analysis });
-  } catch (error) {
-    console.error("ATS analysis error:", error);
-    return res.status(500).json({ error: error.message || "Failed to analyze resume" });
+  } catch {
+    console.error("ATS analysis error:");
+    return res.status(500).json({ error: "Failed to analyze resume" });
   }
 }

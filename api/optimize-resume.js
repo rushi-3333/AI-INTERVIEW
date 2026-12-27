@@ -43,8 +43,8 @@ export default async function handler(req, res) {
     const raw = await generateText(OPTIMIZE_PROMPT(resumeText, jobDescription, suggestions));
     const optimization = parseJsonFromLLM(raw);
     return res.status(200).json({ optimization });
-  } catch (error) {
-    console.error("Resume optimization error:", error);
-    return res.status(500).json({ error: error.message || "Failed to optimize resume" });
+  } catch {
+    console.error("Resume optimization error:");
+    return res.status(500).json({ error: "Failed to optimize resume" });
   }
 }
