@@ -114,9 +114,10 @@ export function AppProvider({ children }) {
         weaknesses: feedback?.improvements || feedback?.weaknesses || [],
         improvedAnswer: feedback?.improvedAnswer || "",
       };
-    } catch {
+    } catch (error) {
       setAvatarState("idle");
-      return null;
+      return { unavailable: true, limited: error?.message?.startsWith("Gemini usage limit") };
+
     }
 
     const score = Number(evaluation?.score ?? 0);

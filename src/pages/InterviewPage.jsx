@@ -71,8 +71,10 @@ export default function InterviewPage() {
     const result = await submitAnswer(finalAnswer);
     setSubmitting(false);
     submittingRef.current = false;
-    if (result) navigate("/feedback");
-    else setEvaluationError(true);
+    if (result && !result.unavailable) navigate("/feedback");
+    else setEvaluationError(result?.limited
+      ? "Gemini usage limit reached. Your answer is still here. Wait a minute before retrying."
+      : "Gemini could not score this answer. Your text is still here. Please submit again.");
   }
 
   if (!session) return null;
@@ -168,7 +170,7 @@ export default function InterviewPage() {
           {voiceError && <p className="text-xs text-red-400">{voiceError}</p>}
 
           <div className="flex justify-end">
-            {evaluationError && <p role="alert">Gemini could not score this answer. Your text is saved here. Please submit again.</p>}
+            {evaluationError && <p role="alert">{evaluationError}</p>}
             <GradientButton onClick={() => submitAnswerFlow()} disabled={!displayText.trim() || submitting || loadingQuestion}>
               {submitting ? <><Spinner size="sm" /> Evaluating...</> : "Submit Answer"}
             </GradientButton>
