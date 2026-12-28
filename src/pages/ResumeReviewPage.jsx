@@ -18,6 +18,7 @@ export default function ResumeReviewPage() {
   const setup = location.state;
 
   const [analysis, setAnalysis] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
@@ -47,7 +48,7 @@ export default function ResumeReviewPage() {
 
     runAnalysis();
     return () => { cancelled = true; };
-  }, [setup, navigate]);
+  }, [setup, navigate, attempt]);
 
   if (!setup) return null;
 
@@ -120,6 +121,9 @@ export default function ResumeReviewPage() {
           <div className="flex items-center gap-2 text-red-400 text-sm">
             <AlertTriangle className="w-4 h-4 shrink-0" /> {error}
           </div>
+          <GradientButton variant="secondary" onClick={() => setAttempt(n => n + 1)} className="w-full">
+            Retry Resume Review
+          </GradientButton>
           <GradientButton onClick={handleStartInterview} disabled={starting} className="w-full">
             {starting ? <Spinner size="sm" /> : "Start Interview Anyway"}
           </GradientButton>

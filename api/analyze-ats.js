@@ -52,14 +52,26 @@ export default async function handler(req, res) {
 
   try {
     const { resumeText, jobDescription } = req.body || {};
-    if (!resumeText?.trim()) return res.status(400).json({ error: "resumeText is required" });
-    if (!jobDescription?.trim()) return res.status(400).json({ error: "jobDescription is required" });
+    if (typeof resumeText !== "string" || !resumeText.trim()) return res.status(400).json({ error: "resumeText is required" });
+    if (typeof jobDescription !== "string" || !jobDescription.trim()) return res.status(400).json({ error: "jobDescription is required" });
 
-    const raw = await generateText(ATS_PROMPT(resumeText, jobDescription));
+    const raw = await generateText(ATS_PROMPT(resumeText, jobDescription), { json: true });
     const analysis = parseJsonFromLLM(raw);
+    const score = analysis?.atsMatchScore;
+    if (!Number.isFinite(score) || score < 0 || score > 100) {
+      return res.status(502).json({ error: "The review returned no valid score. Please try again." });
+    }
     return res.status(200).json({ analysis });
-  } catch {
-    console.error("ATS analysis error:");
-    return res.status(500).json({ error: "Failed to analyze resume" });
+  } catch (error) {
+    // Do not log prompts, provider messages, or uploaded personal details.
+    if (error?.status === 429) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({ error: "AI usage limit reached. Wait at least a minute before retrying." });
+    }
+    const invalid = error instanceof SyntaxError;
+    console.error("ATS review failed", invalid ? "invalid JSON" : Number(error?.status) || "unavailable");
+    return res.status(invalid ? 502 : 503).json({
+      error: "Resume scoring is temporarily unavailable. Your upload is still here. Try again shortly.",
+    });
   }
 }

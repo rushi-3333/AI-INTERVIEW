@@ -1,4 +1,4 @@
-import { parseJsonResponse } from "../lib/api";
+import { parseJsonResponse } from "../lib/api.js";
 
 async function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -30,14 +30,23 @@ export async function parseResumePdf(file) {
   return parseDocument(file);
 }
 
-export async function analyzeATS(resumeText, jobDescription) {
-  const res = await fetch("/api/analyze-ats", {
+// Route transitions can mount Resume Review twice. Share the pending request
+// within this tab and release the input as soon as it settles, even on failure.
+const pendingAnalyses = new Map();
+
+export function analyzeATS(resumeText, jobDescription) {
+  const body = JSON.stringify({ resumeText, jobDescription });
+  if (pendingAnalyses.has(body)) return pendingAnalyses.get(body);
+  const request = fetch("/api/analyze-ats", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ resumeText, jobDescription }),
-  });
-  const data = await parseJsonResponse(res);
-  return data.analysis;
+    body,
+  })
+    .then(parseJsonResponse)
+    .then(data => data.analysis)
+    .finally(() => pendingAnalyses.delete(body));
+  pendingAnalyses.set(body, request);
+  return request;
 }
 
 export async function optimizeResume(resumeText, jobDescription, suggestions) {

@@ -43,7 +43,7 @@ async function generateWithOllama(prompt) {
   return text;
 }
 
-async function generateWithGemini(prompt) {
+async function generateWithGemini(prompt, options) {
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
@@ -52,7 +52,10 @@ async function generateWithGemini(prompt) {
 
   const modelName = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: modelName });
+  const model = genAI.getGenerativeModel({
+    model: modelName,
+    ...(options.json && { generationConfig: { responseMimeType: "application/json" } }),
+  });
   const result = await model.generateContent(prompt);
   const text = result.response.text()?.trim();
 
@@ -63,11 +66,11 @@ async function generateWithGemini(prompt) {
   return text;
 }
 
-export async function generateText(prompt) {
+export async function generateText(prompt, options = {}) {
   const provider = resolveProvider();
 
   if (provider === "gemini") {
-    return generateWithGemini(prompt);
+    return generateWithGemini(prompt, options);
   }
 
   return generateWithOllama(prompt);
