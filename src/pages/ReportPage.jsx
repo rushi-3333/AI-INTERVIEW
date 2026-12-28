@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useIsPresent } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Pause, Play, RotateCcw, Download, Volume2 } from "lucide-react";
 import GlassCard from "../components/ui/GlassCard";
@@ -19,15 +19,17 @@ export default function ReportPage() {
   const [highlightIdx, setHighlightIdx] = useState(-1);
   const [feedbackText, setFeedbackText] = useState("");
   const spokenRef = useRef(false);
+  const isPresent = useIsPresent();
 
   useEffect(() => {
     if (!session) navigate("/setup");
   }, [session, navigate]);
 
   useEffect(() => {
-    if (!report && qas.length > 0 && session) generateReport();
+    // Only the incoming route should generate and record this interview.
+    if (isPresent && !report && qas.length > 0 && session) generateReport();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isPresent]);
 
   useEffect(() => {
     return subscribeSpeechState(setSpeechState);
