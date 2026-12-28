@@ -56,7 +56,12 @@ async function generateWithGemini(prompt, options) {
     model: modelName,
     ...(options.json && { generationConfig: { responseMimeType: "application/json" } }),
   });
-  const result = await model.generateContent(prompt);
+  // Retry one temporary provider outage. Never retry quota or input errors.
+  const result = await model.generateContent(prompt).catch(async error => {
+    if (error?.status !== 503) throw error;
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return model.generateContent(prompt);
+  });
   const text = result.response.text()?.trim();
 
   if (!text) {
