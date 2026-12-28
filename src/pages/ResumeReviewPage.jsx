@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useIsPresent } from "framer-motion";
 import {
   AlertTriangle, ArrowLeft, CheckCircle, Sparkles, TrendingUp, XCircle,
 } from "lucide-react";
@@ -16,6 +16,7 @@ export default function ResumeReviewPage() {
   const location = useLocation();
   const { startInterview } = useApp();
   const setup = location.state;
+  const isPresent = useIsPresent();
 
   const [analysis, setAnalysis] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -24,6 +25,8 @@ export default function ResumeReviewPage() {
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
+    // The outgoing animated route can briefly render the new outlet too.
+    if (!isPresent) return;
     if (!setup) {
       navigate("/setup", { replace: true });
       return;
@@ -48,7 +51,7 @@ export default function ResumeReviewPage() {
 
     runAnalysis();
     return () => { cancelled = true; };
-  }, [setup, navigate, attempt]);
+  }, [setup, navigate, attempt, isPresent]);
 
   if (!setup) return null;
 
