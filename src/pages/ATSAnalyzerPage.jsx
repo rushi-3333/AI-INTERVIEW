@@ -33,6 +33,8 @@ export default function ATSAnalyzerPage() {
     e.target.value = "";
     if (!file) return;
     setError("");
+    setResumeFile(null);
+    setResumeText("");
     setParsing(true);
     try {
       const result = await parseDocument(file);
@@ -49,6 +51,7 @@ export default function ATSAnalyzerPage() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    setError("");
     setParsing(true);
     try {
       const result = await parseDocument(file);
@@ -115,7 +118,7 @@ export default function ATSAnalyzerPage() {
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           <GlassCard className="p-6">
             <h3 className="font-semibold mb-4 flex items-center gap-2"><Upload className="w-5 h-5 text-violet-500" /> Resume</h3>
-            <input ref={resumeInputRef} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="hidden" onChange={handleResumeUpload} />
+            <input disabled={parsing || analyzing} ref={resumeInputRef} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="hidden" onChange={handleResumeUpload} />
             <div className="border-2 border-dashed border-[var(--border)] rounded-xl p-8 text-center cursor-pointer hover:border-violet-500/50 transition-colors" onClick={() => resumeInputRef.current?.click()}>
               {parsing ? <Spinner /> : (
                 <>
@@ -137,7 +140,7 @@ export default function ATSAnalyzerPage() {
               className="w-full rounded-xl px-4 py-3 text-sm border border-[var(--border)] focus:outline-none focus:border-violet-500/50 resize-none mb-3"
             />
             <input ref={jdFileRef} type="file" accept=".pdf,.docx" className="hidden" onChange={handleJDUpload} />
-            <GradientButton variant="secondary" size="sm" onClick={() => jdFileRef.current?.click()} disabled={parsing}>
+            <GradientButton variant="secondary" size="sm" onClick={() => jdFileRef.current?.click()} disabled={parsing || analyzing}>
               <Upload className="w-4 h-4" /> Upload JD File
             </GradientButton>
           </GlassCard>

@@ -36,6 +36,8 @@ export default function SetupPage() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    setResumeFileName("");
+    setResumeText("");
     setParsing(true);
     setError("");
     try {
