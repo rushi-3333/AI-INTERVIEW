@@ -58,6 +58,26 @@ export default function ReportPage() {
     setHighlightIdx(-1);
   }
 
+  function downloadText(lines, name) {
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function saveReport() {
+    downloadText([
+      "Interview feedback", session.role, "Overall " + report.overall + "/10",
+      ...Object.entries({Technical: report.technical, Communication: report.communication, Confidence: report.confidence, Grammar: report.grammar, Readiness: report.interviewReadiness})
+        .filter(([, score]) => Number.isFinite(score)).map(([label, score]) => label + " " + score + "/10"),
+      "", "Strengths", ...(report.strengths || []),
+      "", "Areas to improve", ...(report.weaknesses || report.suggestions || []),
+      "", "Practice plan", ...(report.learningPath || report.roadmap || [])
+    ], "interview-feedback.txt");
+  }
+
   function handleReplay() {
     stopSpeaking();
     if (feedbackText) speakFeedback(feedbackText);
@@ -98,6 +118,9 @@ export default function ReportPage() {
         <span className="inline-flex px-3 py-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-violet-500 text-xs font-medium mb-4">Interview Complete</span>
         <h1 className="text-3xl sm:text-4xl font-bold mb-2">Performance Report</h1>
         <p className="text-[var(--text-muted)]">{session.name} · {session.role} · {session.level}</p>
+        <button type="button" onClick={saveReport} className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700">
+          <Download size={16} aria-hidden="true" /> Save report
+        </button>
       </motion.div>
 
       <GlassCard className="p-8 text-center mb-8">
@@ -160,7 +183,7 @@ export default function ReportPage() {
               {speechState.paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
             </button>
             <button onClick={handleReplay} className="p-2 rounded-lg border border-[var(--border)] hover:bg-white/5" aria-label="Replay"><RotateCcw className="w-4 h-4" /></button>
-            <button onClick={() => downloadSpeechAudio(feedbackText)} className="p-2 rounded-lg border border-[var(--border)] hover:bg-white/5" aria-label="Download"><Download className="w-4 h-4" /></button>
+            <button onClick={() => downloadSpeechAudio(feedbackText)} className="p-2 rounded-lg border border-[var(--border)] hover:bg-white/5" aria-label="Download audio"><Download className="w-4 h-4" /></button>
           </div>
         </div>
         <div className="space-y-2">

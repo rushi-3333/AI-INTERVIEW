@@ -49,6 +49,9 @@ class ReportTest(unittest.TestCase):
             page.wait_for_load_state("networkidle")
             count = page.evaluate("JSON.parse(localStorage.getItem('ai-interview-dashboard')).completedInterviews")
             self.assertEqual((len(reports), count), (1, 1))
+            with page.expect_download() as export:
+                page.get_by_role("button", name="Save report").click()
+            self.assertIn("Overall 8/10", export.value.path().read_text())
             browser.close()
 
 
