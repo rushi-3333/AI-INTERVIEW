@@ -42,8 +42,10 @@ class ReportTest(unittest.TestCase):
             page.get_by_role("button", name="Start Interview Anyway").click()
             for _ in range(5):
                 page.wait_for_url("**/interview")
-                page.wait_for_timeout(550)
+                # Input must survive the route animation even when the question arrives immediately.
                 page.locator("textarea:enabled").fill("Sample answer")
+                page.wait_for_timeout(550)
+                self.assertEqual(page.locator("textarea").input_value(), "Sample answer")
                 page.get_by_role("button", name="Submit Answer").click()
                 page.get_by_role("button", name=re.compile("Next Question|View Final Report")).click()
             page.wait_for_url("**/report")

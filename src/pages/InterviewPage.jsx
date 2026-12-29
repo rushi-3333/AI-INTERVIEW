@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useIsPresent } from "framer-motion";
 import GlassCard from "../components/ui/GlassCard";
 import GradientButton from "../components/ui/GradientButton";
 import Spinner from "../components/ui/Spinner";
@@ -12,6 +12,7 @@ import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
 
 export default function InterviewPage() {
   const navigate = useNavigate();
+  const isPresent = useIsPresent();
   const { session, questionIndex, currentQuestion, loadingQuestion, retryQuestion, totalQuestions, submitAnswer, setAvatarState, avatarState } = useApp();
 
   const [evaluationError, setEvaluationError] = useState(false);
@@ -77,7 +78,8 @@ export default function InterviewPage() {
       : "Gemini could not score this answer. Your text is still here. Please submit again.");
   }
 
-  if (!session) return null;
+  // The outgoing route briefly mounts a disposable copy of this page.
+  if (!session || !isPresent) return null;
 
   const displayText = answer + interim;
 
