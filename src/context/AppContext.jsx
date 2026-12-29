@@ -146,8 +146,8 @@ export function AppProvider({ children }) {
       setReport(parsed);
       recordInterviewCompletion(session, parsed);
       return parsed;
-    } catch {
-      setReportError(true);
+    } catch (error) {
+      setReportError(error?.message?.startsWith("Gemini usage limit") ? "limited" : "unavailable");
       return null;
     }
   }

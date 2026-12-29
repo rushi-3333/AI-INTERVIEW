@@ -86,9 +86,30 @@ export default function ReportPage() {
   if (!session) return null;
 
   if (reportError) return (
-    <section className="mx-auto max-w-lg p-8">
-      <p role="alert">Your answers are saved. Gemini could not generate a report.</p>
-      <GradientButton onClick={generateReport}>Retry report</GradientButton>
+    <section className="mx-auto max-w-2xl px-5 py-10 space-y-5">
+      <h1 className="text-2xl font-bold">Review your {qas.length} answers</h1>
+      <p role="alert" className="rounded-xl border border-amber-500/50 p-4">
+        {reportError === "limited"
+          ? "Gemini reached its usage limit. Wait at least a minute before retrying. Daily limits can take longer to reset."
+          : "The final report is temporarily unavailable. Try again in a moment."}
+      </p>
+      <p>Save a copy before leaving this page. Your individual scores and feedback are available below.</p>
+      <div className="flex flex-wrap gap-3">
+        <GradientButton onClick={() => downloadText(qas.flatMap((item, i) => [
+          "Question " + (i + 1), item.question, item.answer, "Score " + item.feedback.score + "/10",
+          "Strengths", ...item.feedback.strengths, "Improvements", ...item.feedback.improvements, ""
+        ]), "interview-answers.txt")}>Save answers</GradientButton>
+        <GradientButton onClick={generateReport} variant="secondary">Retry report</GradientButton>
+      </div>
+      {qas.map(({question, answer, feedback}, index) => (
+        <details key={index} className="rounded-xl border border-[var(--border)] p-4 break-words">
+          <summary className="cursor-pointer font-semibold">Question {index + 1} · {feedback.score}/10</summary>
+          <p className="mt-3 font-medium">{question}</p>
+          <p className="my-3 whitespace-pre-wrap">{answer}</p>
+          {feedback.strengths.map((text, i) => <p key={i}>✓ {text}</p>)}
+          {feedback.improvements.map((text, i) => <p key={i}>→ {text}</p>)}
+        </details>
+      ))}
     </section>
   );
 

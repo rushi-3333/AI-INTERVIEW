@@ -10,6 +10,12 @@ from playwright.sync_api import sync_playwright
 
 class ReportTest(unittest.TestCase):
     def test_one_report_per_completed_interview(self):
+        self.run_report(False)
+
+    def test_quota_allows_download_and_manual_retry(self):
+        self.run_report(True)
+
+    def run_report(self, limited):
         dist = Path(__file__).resolve().parents[1] / "dist"
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
@@ -43,6 +49,17 @@ class ReportTest(unittest.TestCase):
             page.wait_for_url("**/report")
             # Keep the response pending through the animated page transition.
             page.wait_for_timeout(900)
+            if limited:
+                self.assertEqual(len(reports), 1)
+                reports.pop().fulfill(status=429, json={"error": "Gemini usage limit reached. Wait at least a minute before retrying."})
+                alert = page.get_by_role("alert").inner_text()
+                self.assertIn("at least a minute", alert)
+                with page.expect_download() as transcript:
+                    page.get_by_role("button", name="Save answers").click()
+                self.assertEqual(transcript.value.path().read_text().count("Sample answer"), 5)
+                self.assertEqual(len(reports), 0)
+                page.get_by_role("button", name="Retry report").click()
+                page.wait_for_timeout(900)
             for route in reports:
                 route.fulfill(json={"text": json.dumps({"overall": 8, "technical": 7, "communication": 9})})
             page.get_by_text("Performance Report", exact=True).wait_for()
